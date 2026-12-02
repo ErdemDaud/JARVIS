@@ -29,49 +29,65 @@ anywhere — the assistant thinks, listens and speaks in English.
 
 ## Getting started
 
-### What it needs first
+### Installing
+
+Double-click **`setup.bat`**. That is the whole instruction.
+
+It checks what is missing and offers to put it there: Python if absent, the Python
+packages, **Ollama itself** (through winget, no website visit), and then the models.
+Nothing is installed or downloaded before telling you what it is and how large it
+is, and the model sets exist because pulling all of them is 30 GB:
+
+```
+1) Just enough to use it                        4.9 GB
+2) Recommended — adds circuits and vision      15.6 GB
+3) Everything                                  30.4 GB
+4) Nothing for now
+```
+
+Run it again any time: it skips what is already there, and a half-finished model
+download resumes rather than restarting.
+
+From a terminal it is the same file:
+
+```bash
+.\setup.bat
+```
+
+The leading `.\` is required — PowerShell does not run programs from the current
+directory without it.
+
+### What it needs
 
 - **Windows 11** with the Edge WebView2 runtime (already present on a current Windows).
-- **Python 3.12.**
-- **[Ollama](https://ollama.com)**, with the models below pulled. Nothing here talks
-  to a cloud service unless you give it a Groq or Anthropic key yourself.
+- **Python 3.10 or newer** — setup offers to install 3.12 if it is missing.
+- **[Ollama](https://ollama.com)** — setup installs it. Nothing talks to a cloud
+  service unless you give it a Groq or Anthropic key yourself.
 - An **NVIDIA GPU** is optional but worth having: Whisper runs float16 on CUDA and
   falls back to int8 on the CPU. Developed against an 8 GB card.
 
+To pull models by hand instead:
+
 ```bash
 ollama pull llama3.1          # everyday replies, quickest to first word
-ollama pull qwen3:8b          # same speed class, newer generation
 ollama pull qwen2.5-coder:7b  # the technical model — code, netlists, schematics
-ollama pull qwen3:14b         # strongest local reasoning, slower
 ollama pull qwen2.5vl:7b      # vision: schematics, scanned plans, screenshots
+ollama pull qwen3:8b          # same speed class, newer generation
+ollama pull qwen3:14b         # strongest local reasoning, slower
 ollama pull nomic-embed-text  # embeddings, only if you turn the record on
 ```
 
-Only the first is strictly required; the rest light up as you pull them, and the
-model picker shows what is missing with the command to fix it.
+Only the first is needed to get an answer; the rest light up as you pull them, and
+the model picker names what is missing along with the command that fixes it.
 
 > On Windows, point the host at `127.0.0.1` rather than `localhost`. "localhost"
 > resolves to `::1` first and Ollama binds IPv4 only, so every request waits about
 > two seconds for the IPv6 attempt to fail — measured here at 2179 ms against 163 ms.
 > The shipped default is already the literal address.
 
-### Installing
+### Starting it
 
-Double-click `setup.bat`, or from a terminal:
-
-```bash
-.\setup.bat
-```
-
-That installs the dependencies and prints a hardware report. Then double-click
-`JARVIS.bat`, or:
-
-```bash
-.\JARVIS.bat
-```
-
-The leading `.\` is required — PowerShell does not run programs from the current
-directory without it.
+When setup finishes, start the assistant with **`JARVIS.bat`**.
 
 The first launch downloads the recognition model (about 490 MB for the default
 `small.en`) and the wake-word model (about 5 MB). Both are cached under `data/`.
