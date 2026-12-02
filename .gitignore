@@ -11,8 +11,13 @@ data/
 
 # ── downloaded, not authored ────────────────────────────────────────────────
 # Speech and language models are pulled on first run; the Gradle distribution
-# is fetched by tools/ setup. Several hundred megabytes between them.
-tools/
+# is fetched into the top-level tools/ directory. Several hundred megabytes
+# between them.
+#
+# The leading slash is load-bearing. Without it this pattern also matches
+# core/tools/, which is where every one of the assistant's tools lives — the
+# first push of this repo shipped without them because of exactly that.
+/tools/
 *.onnx
 *.gguf
 
