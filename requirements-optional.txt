@@ -1,0 +1,10 @@
+# Local neural voices. Neither is needed for the default Edge engine —
+# install whichever you want to select in Settings ▸ Voice.
+
+# Kokoro-82M — the best offline quality, uses the GPU when torch has CUDA.
+kokoro>=0.9.0
+misaki[en]>=0.9.0
+soundfile>=0.12
+
+# Piper — small ONNX voices, fastest option on a CPU-only machine.
+piper-tts>=1.2

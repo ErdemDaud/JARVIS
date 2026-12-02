@@ -1,0 +1,45 @@
+# ── personal, never published ───────────────────────────────────────────────
+# config.json holds API keys once any are entered, plus this machine's own
+# settings. The app writes it from the defaults in core/settings.py on first
+# run, so a fresh clone needs nothing — see config.example.json.
+config.json
+
+# Everything the assistant has been given or has remembered: conversations and
+# their embeddings, paired phone tokens, dropped documents, screenshots,
+# drawings, durable notes.
+data/
+
+# ── downloaded, not authored ────────────────────────────────────────────────
+# Speech and language models are pulled on first run; the Gradle distribution
+# is fetched by tools/ setup. Several hundred megabytes between them.
+tools/
+*.onnx
+*.gguf
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ── Android ─────────────────────────────────────────────────────────────────
+android/build/
+android/app/build/
+android/.gradle/
+android/.idea/
+android/captures/
+# Points at this machine's SDK; Android Studio writes its own.
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# ── editors and OS ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini

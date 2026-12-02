@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S. — Core Sphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/sphere.css">
+</head>
+<body class="sphere-skin sph-console-open">
+
+<div class="sph-root">
+  <canvas id="sphere"></canvas>
+  <div class="sph-vignette"></div>
+
+  <!-- ───────────────────────────── title bar ──────────────────────────── -->
+  <header class="sph-bar">
+    <div class="sph-drag pywebview-drag-region"></div>
+
+    <div class="sph-bar-left">
+      <button class="sph-burger" id="chatsBtn" title="Conversations">
+        <i></i><i></i><i></i>
+      </button>
+      <div class="sph-mark">
+        <span class="sph-mark-top">HIGGSOFT INDUSTRIES</span>
+        <span class="sph-mark-sub">J.A.R.V.I.S · CORE SPHERE</span>
+      </div>
+      <div class="sph-link">
+        <span class="sph-led" id="linkDot"></span>
+        <span class="sph-mono">HOLOGRAPHIC CORE · STABLE</span>
+      </div>
+    </div>
+
+    <div class="sph-bar-centre pywebview-drag-region">
+      <div class="sph-clock" id="clock">00:00:00</div>
+      <div class="sph-date" id="date">—</div>
+    </div>
+
+    <div class="sph-bar-right">
+      <button class="sph-tag" id="modelTag" title="Click to switch to the next local model">LLAMA3.1</button>
+      <button class="sph-power" id="powerBtn" title="Switch the reasoning core off — releases video memory and stops replies">
+        <span class="sph-power-led"></span>
+        <span class="sph-mono">CORE</span>
+        <span class="sph-power-state" id="powerState">ON</span>
+      </button>
+      <button class="sph-btn" id="skinBtn" title="Switch interface — Arc Reactor is the denser one for detailed work">VIEW</button>
+      <button class="sph-btn active" id="consoleToggle">CONSOLE</button>
+      <button class="sph-icon" id="openSettings" title="Settings">⚙</button>
+      <div class="sph-window" id="windowControls">
+        <button class="sph-icon" data-window="minimize" title="Minimise">—</button>
+        <button class="sph-icon" data-window="maximize" title="Maximise">▢</button>
+        <button class="sph-icon danger" data-window="close" title="Close">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────────── state chip ─────────────────────────── -->
+  <div class="sph-mode">
+    <span class="sph-mode-dot" id="modeDot"></span>
+    <span id="modeLabel">ASSEMBLING CORE</span>
+  </div>
+
+  <!-- ──────────────────────────── conversations ───────────────────────── -->
+  <aside class="sph-chats" id="chatsDrawer" hidden>
+    <header>
+      <span>CONVERSATIONS</span>
+      <span>
+        <button class="sph-btn" id="chatNew" title="Start a new conversation">+ NEW</button>
+        <button class="sph-btn" id="chatsClose">✕</button>
+      </span>
+    </header>
+    <div class="sph-chat-list" id="chatList"></div>
+    <footer><span id="chatCount">—</span></footer>
+  </aside>
+
+  <!-- ───────────────────────────── left panel ─────────────────────────── -->
+  <div class="sph-left">
+    <section class="sph-panel">
+      <div class="sph-panel-title">TELEMETRY</div>
+      <div class="sph-gauges">
+        <div class="sph-gauge-cell">
+          <div class="sph-gauge" id="gaugeCpu"><div class="sph-gauge-face" id="cpuVal">0</div></div>
+          <span class="sph-mono">CPU</span>
+        </div>
+        <div class="sph-gauge-cell">
+          <div class="sph-gauge" id="gaugeGpu"><div class="sph-gauge-face" id="gpuVal">0</div></div>
+          <span class="sph-mono">GPU</span>
+        </div>
+        <div class="sph-gauge-cell">
+          <div class="sph-gauge" id="gaugeMem"><div class="sph-gauge-face" id="memVal">0</div></div>
+          <span class="sph-mono">MEM</span>
+        </div>
+      </div>
+      <div class="sph-meters">
+        <div class="sph-meter-row"><span>STORAGE</span><b id="storText">— GB FREE</b></div>
+        <div class="sph-track"><i id="storBar"></i></div>
+        <div class="sph-meter-row"><span>NETWORK</span><b id="netText">— MB/S</b></div>
+        <div class="sph-track"><i id="netBar"></i></div>
+        <div class="sph-meter-row"><span>UPTIME</span><b id="upText">—</b></div>
+      </div>
+    </section>
+
+    <section class="sph-panel">
+      <div class="sph-panel-title">TOOLS</div>
+      <div class="sph-tools">
+        <button id="toolShot">⌖ SCREENSHOT</button>
+        <button id="toolTimer">◷ TIMER</button>
+        <button id="toolLock">⬢ LOCK</button>
+        <button id="toolWeather">☾ WEATHER</button>
+        <button id="toolApps">▦ APPS</button>
+        <button id="toolNotes">✎ NOTES</button>
+      </div>
+    </section>
+
+    <section class="sph-panel sph-panel-bottom">
+      <div class="sph-mono sph-caption">SPECTRUM</div>
+      <div class="sph-themes" id="themes">
+        <span class="sph-dot" data-theme="gold" style="--dot:#ffaa3c"></span>
+        <span class="sph-dot" data-theme="cyan" style="--dot:#5ad8ff"></span>
+        <span class="sph-dot" data-theme="violet" style="--dot:#ba6eff"></span>
+        <span class="sph-mono" id="themeLabel">HIGGS GOLD</span>
+      </div>
+      <div class="sph-mono sph-caption">SPIN</div>
+      <div class="sph-spins" id="spins">
+        <button data-spin="calm">CALM</button>
+        <button data-spin="tumble">TUMBLE</button>
+        <button data-spin="drift">DRIFT</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───────────────────────────── composer ───────────────────────────── -->
+  <div class="sph-composer">
+    <button type="button" class="sph-ptt" id="pttBtn">
+      <span class="sph-ptt-glow"></span>
+      <span class="sph-ptt-label" id="pttLabel">HOLD TO SPEAK</span>
+    </button>
+    <form class="sph-input-row" id="composerForm">
+      <button type="button" class="sph-mic" id="micBtn" title="Speak (or press Space)">◉</button>
+      <button type="button" class="sph-mic attach" id="attachBtn" title="Attach a PDF or an image">🖇</button>
+      <input id="prompt" type="text" autocomplete="off" spellcheck="false" placeholder="Speak, or type a command…">
+      <button type="submit" class="sph-send">SEND ▸</button>
+    </form>
+  </div>
+
+  <!-- ────────────────────────── console drawer ───────────────────────── -->
+  <aside class="sph-console open" id="console">
+    <header>
+      <span class="sph-console-title">CONSOLE</span>
+      <span class="sph-console-actions">
+        <button class="sph-btn" id="consoleClear">CLEAR</button>
+        <button class="sph-btn" id="consoleClose">✕</button>
+      </span>
+    </header>
+    <div class="sph-log" id="log"></div>
+    <footer>
+      <span id="ptCount">CORE · — PT</span>
+      <span>LOCAL · PRIVATE</span>
+    </footer>
+  </aside>
+
+  <button class="sph-console-tab hidden" id="consoleTab"><span>CONSOLE</span></button>
+
+  <!-- ─────────────────────────── boot sequence ───────────────────────── -->
+  <div class="sph-boot" id="boot">
+    <div class="sph-boot-text">ASSEMBLING CORE SPHERE</div>
+    <div class="sph-boot-track"><i></i></div>
+  </div>
+</div>
+
+<script src="/assets/shell.js"></script>
+<script src="/assets/sphere.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S. — Neural Mesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/mesh.css">
+</head>
+<body class="mesh-skin">
+
+<div class="mesh-root">
+  <canvas id="mesh"></canvas>
+  <div class="mesh-vignette"></div>
+  <div class="mesh-inset"></div>
+
+  <!-- ───────────────────────────── title bar ──────────────────────────── -->
+  <header class="mesh-bar">
+    <div class="mesh-drag pywebview-drag-region"></div>
+
+    <div class="mesh-bar-left">
+      <div class="mesh-mark">
+        <span class="mesh-mark-top">HIGGSOFT INDUSTRIES</span>
+        <span class="mesh-mark-sub">J.A.R.V.I.S · MARK VII</span>
+      </div>
+      <div class="mesh-link">
+        <span class="mesh-led" id="linkDot"></span>
+        <span class="mesh-mono" id="meshStat">WEB · ISOTROPIC</span>
+      </div>
+    </div>
+
+    <div class="mesh-bar-centre pywebview-drag-region">
+      <div class="mesh-clock" id="clock">00:00:00</div>
+      <div class="mesh-date" id="date">—</div>
+    </div>
+
+    <div class="mesh-bar-right">
+      <button class="mesh-tag" id="modelTag" title="Click to switch to the next local model">LLAMA3.1</button>
+      <button class="mesh-power" id="powerBtn" title="Switch the reasoning core off — releases video memory and stops replies">
+        <span class="mesh-power-led"></span>
+        <span class="mesh-mono">CORE</span>
+        <span class="mesh-power-state" id="powerState">ON</span>
+      </button>
+      <button class="mesh-btn" id="skinBtn" title="Switch interface">VIEW</button>
+      <button class="mesh-btn" id="consoleToggle">CONSOLE</button>
+      <button class="mesh-icon" id="openSettings" title="Settings">⚙</button>
+      <div class="mesh-window" id="windowControls">
+        <button class="mesh-icon" data-window="minimize" title="Minimise">—</button>
+        <button class="mesh-icon" data-window="maximize" title="Maximise">▢</button>
+        <button class="mesh-icon danger" data-window="close" title="Close">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────────── state chip ─────────────────────────── -->
+  <div class="mesh-mode">
+    <span class="mesh-mode-dot" id="modeDot"></span>
+    <span id="modeLabel">ENTERING MESH</span>
+  </div>
+
+  <!-- ─────────────────────────── live subtitle ────────────────────────── -->
+  <div class="mesh-subtitle" id="subtitle"></div>
+
+  <!-- ──────────────────────── appearance + metrics ────────────────────── -->
+  <div class="mesh-corner">
+    <div class="mesh-metrics">
+      <span>CPU <b id="cpuStat">—</b></span>
+      <span>MEM <b id="memStat">—</b></span>
+      <span>GPU <b id="gpuStat">—</b></span>
+      <span>UP <b id="upStat">—</b></span>
+    </div>
+    <div class="mesh-flavours" id="flavours">
+      <button data-flavour="web">WEB</button>
+      <button data-flavour="columns">COLUMNS</button>
+      <button data-flavour="fibre">FIBRE</button>
+    </div>
+    <div class="mesh-themes" id="themes">
+      <span class="mesh-dot" data-theme="cyan" style="--dot:#5ad8ff"></span>
+      <span class="mesh-dot" data-theme="amber" style="--dot:#ff982a"></span>
+      <span class="mesh-dot" data-theme="violet" style="--dot:#ba6eff"></span>
+      <span class="mesh-mono" id="themeLabel">ARC CYAN</span>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────── composer ───────────────────────────── -->
+  <div class="mesh-composer">
+    <form class="mesh-input-row" id="composerForm">
+      <button type="button" class="mesh-mic" id="micBtn" title="Speak (or press Space)">◉</button>
+      <button type="button" class="mesh-mic attach" id="attachBtn" title="Attach a PDF or an image">🖇</button>
+      <input id="prompt" type="text" autocomplete="off" spellcheck="false" placeholder="Speak, or type a command…">
+      <button type="submit" class="mesh-send">SEND ▸</button>
+    </form>
+    <div class="mesh-chips" id="chips">
+      <button class="mesh-chip">How is the system holding up?</button>
+      <button class="mesh-chip">What's the weather in London?</button>
+      <button class="mesh-chip">Set a timer for ten minutes</button>
+      <button class="mesh-chip">Lock the workstation</button>
+    </div>
+  </div>
+
+  <!-- ────────────────────────── console drawer ───────────────────────── -->
+  <aside class="mesh-console" id="console">
+    <header>
+      <span class="mesh-console-title">CONSOLE</span>
+      <span class="mesh-console-actions">
+        <button class="mesh-btn" id="consoleClear">CLEAR</button>
+        <button class="mesh-btn" id="consoleClose">✕</button>
+      </span>
+    </header>
+    <div class="mesh-log" id="log"></div>
+  </aside>
+
+  <button class="mesh-console-tab" id="consoleTab"><span>CONSOLE</span></button>
+
+  <!-- ─────────────────────────── boot sequence ───────────────────────── -->
+  <div class="mesh-boot" id="boot">
+    <div class="mesh-boot-text">ENTERING NEURAL MESH</div>
+    <div class="mesh-boot-track"><i></i></div>
+  </div>
+</div>
+
+<script src="/assets/shell.js"></script>
+<script src="/assets/mesh.js"></script>
+</body>
+</html>

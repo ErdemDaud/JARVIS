@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The assistant lives on the home network and speaks plain HTTP there, so
+  cleartext has to be permitted.
+
+  An earlier version of this file tried to permit it only for private ranges by
+  listing 192.168.0.0 and friends as <domain> entries. That does not work and
+  cannot be made to work: <domain> matches host *names* by suffix, and Android's
+  network security config has no notion of an IP subnet at all. The result was
+  every connection being refused with "CLEARTEXT communication not permitted".
+
+  What actually keeps this safe is not here. The app only ever talks to an
+  address it discovered over mDNS or paired with by QR, every request carries a
+  token the desktop issued, and the desktop refuses anything unauthenticated.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

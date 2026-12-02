@@ -1,0 +1,136 @@
+{
+  "assistant": {
+    "name": "JARVIS",
+    "user_title": "Sir",
+    "verbosity": "concise",
+    "home_location": "London"
+  },
+  "llm": {
+    "provider": "ollama",
+    "fallback_order": [
+      "ollama",
+      "groq",
+      "anthropic"
+    ],
+    "roles": {
+      "qwen2.5-coder:7b": "technical",
+      "llama3.1:latest": "conversational"
+    },
+    "rotation": [
+      {
+        "provider": "ollama",
+        "model": "llama3.1:latest"
+      },
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b"
+      },
+      {
+        "provider": "ollama",
+        "model": "qwen3:14b"
+      },
+      {
+        "provider": "groq",
+        "model": "llama-3.3-70b-versatile"
+      }
+    ],
+    "temperature": 0.5,
+    "max_tokens": 900,
+    "history_turns": 12,
+    "ollama": {
+      "host": "http://127.0.0.1:11434",
+      "model": "qwen2.5-coder:7b",
+      "context_length": 8192,
+      "vision_model": "llama3.1:latest",
+      "think": false
+    },
+    "groq": {
+      "api_key": "",
+      "model": "llama-3.3-70b-versatile"
+    },
+    "anthropic": {
+      "api_key": "",
+      "model": "claude-opus-5",
+      "effort": "low"
+    }
+  },
+  "stt": {
+    "engine": "faster-whisper",
+    "model": "small.en",
+    "device": "auto",
+    "compute_type": "auto",
+    "beam_size": 1,
+    "language": "en",
+    "min_segment_seconds": 0.35
+  },
+  "tts": {
+    "engine": "edge",
+    "auto_speak": true,
+    "volume": 0.9,
+    "edge": {
+      "voice": "en-GB-RyanNeural",
+      "rate": "+8%",
+      "pitch": "-3Hz"
+    },
+    "windows": {
+      "voice": "David"
+    },
+    "kokoro": {
+      "voice": "bm_george",
+      "speed": 1.05
+    },
+    "piper": {
+      "voice": "en_GB-alan-medium",
+      "length_scale": 0.95
+    }
+  },
+  "audio": {
+    "input_device": null,
+    "output_device": null,
+    "mode": "wake_word",
+    "barge_in": true,
+    "input_gain": 1.0,
+    "wake": {
+      "engine": "openwakeword",
+      "model": "hey_jarvis",
+      "threshold": 0.45,
+      "cooldown_seconds": 1.5
+    },
+    "vad": {
+      "engine": "silero",
+      "threshold": 0.45,
+      "silence_ms": 1500,
+      "min_speech_ms": 220,
+      "max_utterance_seconds": 22.0,
+      "preroll_ms": 320
+    }
+  },
+  "insight": {
+    "enabled": false,
+    "keep_days": 0
+  },
+  "performance": {
+    "keep_alive": "5m"
+  },
+  "ui": {
+    "skin": "sphere",
+    "always_on_top": false,
+    "frameless": true,
+    "width": 1360,
+    "height": 860,
+    "reactor_quality": "high"
+  },
+  "hotkeys": {
+    "talk": "ctrl+alt+j",
+    "toggle_window": "ctrl+alt+k"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "lan_access": false
+  }
+}

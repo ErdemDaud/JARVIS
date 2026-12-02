@@ -1,0 +1,334 @@
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="sheet">
+    <header class="sheet-head">
+      <h3>Configuration</h3>
+      <button class="icon-btn" id="closeSettings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="intelligence">Intelligence</button>
+      <button class="tab" data-tab="voice">Voice</button>
+      <button class="tab" data-tab="hearing">Hearing</button>
+      <button class="tab" data-tab="window">Window</button>
+      <button class="tab" data-tab="interfaces">Interfaces</button>
+      <button class="tab" data-tab="phone">Phone</button>
+      <button class="tab" data-tab="capabilities">Capabilities</button>
+    </nav>
+
+    <div class="sheet-body">
+      <!-- Intelligence -->
+      <section class="tab-panel active" data-panel="intelligence">
+        <div class="field-grid">
+          <label class="field">
+            <span>Active model</span>
+            <select id="llmProvider">
+              <option value="ollama">Ollama — local, offline</option>
+              <option value="groq">Groq — cloud, fastest</option>
+              <option value="anthropic">Claude — cloud, strongest</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Reply length</span>
+            <select id="verbosity">
+              <option value="concise">Concise</option>
+              <option value="balanced">Balanced</option>
+              <option value="detailed">Detailed</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="provider-block" data-provider="ollama">
+          <div class="block-head"><h4>Ollama</h4><span class="status" id="ollamaStatus">—</span></div>
+          <div class="field-grid">
+            <label class="field"><span>Host</span><input id="ollamaHost" type="text" placeholder="http://localhost:11434"></label>
+            <label class="field">
+              <span>Model</span>
+              <input id="ollamaModel" list="ollamaModelList" type="text" autocomplete="off"
+                     placeholder="llama3.1:latest">
+              <datalist id="ollamaModelList"></datalist>
+            </label>
+            <label class="field">
+              <span>Vision model</span>
+              <select id="ollamaVisionModel"></select>
+            </label>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="ollamaThink"><i></i>
+            <span>Let reasoning models think before answering</span>
+          </label>
+          <small class="form-hint">Models such as Qwen3 reason first when this is on. Measured
+            here: replies go from about 2.6 s to 4.7 s. Worth it for hard questions, not for
+            "what's the time". Models without a thinking mode ignore it.</small>
+          <small class="form-hint">Reading the screen needs a multimodal model —
+            pull one with <code>ollama pull qwen2.5vl:3b</code>. Text models can still
+            take screenshots, just not look at them.</small>
+        </div>
+
+        <div class="provider-block" data-provider="groq">
+          <div class="block-head"><h4>Groq</h4><span class="status" id="groqStatus">—</span></div>
+          <div class="field-grid">
+            <label class="field"><span>API key</span><input id="groqKey" type="password" placeholder="gsk_…" autocomplete="off"></label>
+            <label class="field"><span>Model</span><select id="groqModel"></select></label>
+          </div>
+        </div>
+
+        <div class="provider-block" data-provider="anthropic">
+          <div class="block-head"><h4>Claude</h4><span class="status" id="anthropicStatus">—</span></div>
+          <div class="field-grid">
+            <label class="field"><span>API key</span><input id="anthropicKey" type="password" placeholder="sk-ant-…" autocomplete="off"></label>
+            <label class="field"><span>Model</span><select id="anthropicModel"></select></label>
+            <label class="field"><span>Effort</span>
+              <select id="anthropicEffort">
+                <option value="low">Low — fastest replies</option>
+                <option value="medium">Medium</option>
+                <option value="high">High — most careful</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <label class="field"><span>Address me as</span><input id="userTitle" type="text" placeholder="Sir"></label>
+          <label class="field"><span>Memory of past turns</span><input id="historyTurns" type="number" min="2" max="40"></label>
+        </div>
+
+        <div class="section-title">Conversation record</div>
+        <label class="switch">
+          <input type="checkbox" id="insightEnabled"><i></i>
+          <span>Keep a record of conversations</span>
+        </label>
+        <div class="hint" id="insightHint">—</div>
+        <div class="record-actions">
+          <button class="ghost-btn danger" id="insightWipe">Erase everything recorded</button>
+        </div>
+      </section>
+
+      <!-- Voice -->
+      <section class="tab-panel" data-panel="voice">
+        <div class="field-grid">
+          <label class="field">
+            <span>Speech engine</span>
+            <select id="ttsEngine">
+              <option value="edge">Edge Neural — highest quality, online</option>
+              <option value="kokoro">Kokoro-82M — local neural</option>
+              <option value="piper">Piper — local, fastest</option>
+              <option value="windows">Windows voice — offline, always available</option>
+              <option value="none">Silent — text only</option>
+            </select>
+          </label>
+          <label class="field"><span>Voice</span><select id="ttsVoice"></select></label>
+        </div>
+        <div class="field-grid">
+          <label class="field"><span>Rate</span><input id="ttsRate" type="text" placeholder="+8%"></label>
+          <label class="field"><span>Pitch</span><input id="ttsPitch" type="text" placeholder="-3Hz"></label>
+        </div>
+        <label class="field">
+          <span>Output volume <b id="volumeReadout">90%</b></span>
+          <input id="ttsVolume" type="range" min="0" max="100" step="1">
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="autoSpeak"><i></i><span>Speak replies aloud</span>
+        </label>
+        <div class="field-grid">
+          <label class="field"><span>Output device</span><select id="outputDevice"></select></label>
+        </div>
+        <button class="ghost-btn wide" id="testVoice">Test this voice</button>
+      </section>
+
+      <!-- Hearing -->
+      <section class="tab-panel" data-panel="hearing">
+        <div class="field-grid">
+          <label class="field">
+            <span>Listening mode</span>
+            <select id="audioMode">
+              <option value="wake_word">Wake word — “Hey Jarvis”</option>
+              <option value="push_to_talk">Push to talk — reactor or hotkey</option>
+              <option value="open_mic">Open mic — answers everything</option>
+            </select>
+          </label>
+          <label class="field"><span>Input device</span><select id="inputDevice"></select></label>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Recognition model</span>
+            <select id="sttModel"></select>
+          </label>
+          <label class="field">
+            <span>Compute</span>
+            <select id="sttDevice">
+              <option value="auto">Automatic</option>
+              <option value="cuda">GPU (CUDA)</option>
+              <option value="cpu">CPU</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Wake sensitivity <b id="wakeReadout">0.45</b></span>
+          <input id="wakeThreshold" type="range" min="0.1" max="0.9" step="0.05">
+        </label>
+        <label class="field">
+          <span>End-of-speech pause <b id="silenceReadout">700 ms</b></span>
+          <input id="silenceMs" type="range" min="300" max="2000" step="50">
+        </label>
+        <label class="field">
+          <span>Voice detection threshold <b id="vadReadout">0.45</b></span>
+          <input id="vadThreshold" type="range" min="0.1" max="0.9" step="0.05">
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="bargeIn"><i></i><span>Let the wake word interrupt me mid-sentence</span>
+        </label>
+      </section>
+
+      <!-- Interface -->
+      <section class="tab-panel" data-panel="window">
+        <div class="field-grid">
+          <label class="field">
+            <span>Reactor detail</span>
+            <select id="reactorQuality">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low — save battery</option>
+            </select>
+          </label>
+          <label class="field"><span>Talk hotkey</span><input id="hotkeyTalk" type="text" placeholder="ctrl+alt+j"></label>
+        </div>
+        <label class="switch"><input type="checkbox" id="alwaysOnTop"><i></i><span>Keep the window above everything</span></label>
+        <label class="field">
+          <span>Keep the model in video memory for</span>
+          <select id="keepAlive">
+            <option value="0">No time at all — free the GPU after every reply</option>
+            <option value="30s">30 seconds</option>
+            <option value="5m">5 minutes (default)</option>
+            <option value="30m">30 minutes</option>
+          </select>
+        </label>
+        <div class="hint">The local model holds about 5.8 GB of video memory while it is
+          resident. Switching the core off with the CORE button hands it back immediately —
+          worth doing before launching a game.</div>
+        <div class="hint">Hotkey changes take effect the next time JARVIS starts.</div>
+        <button class="ghost-btn wide" id="openDataFolder">Open the data folder</button>
+      </section>
+
+      <!-- Interfaces -->
+      <section class="tab-panel" data-panel="interfaces">
+        <div class="hint">Two complete front ends speak to the same core. Pick one —
+          the window reloads into it, and everything you have configured carries over.</div>
+        <div class="skin-grid" id="skinGrid"></div>
+      </section>
+
+      <!-- Phone -->
+      <section class="tab-panel" data-panel="phone">
+        <div class="hint">
+          Reach JARVIS from your phone on this network. Nothing leaves the house — the
+          assistant is never exposed to the internet, and an unpaired device gets nothing.
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="lanAccess"><i></i>
+          <span>Allow devices on this network to connect</span>
+        </label>
+        <div class="hint" id="lanAddress">—</div>
+
+        <div class="pair-block" id="pairBlock">
+          <div class="pair-left">
+            <div class="pair-qr" id="pairQr"><span class="pair-idle">No code showing</span></div>
+          </div>
+          <div class="pair-right">
+            <div class="pair-code" id="pairCode">— — — —</div>
+            <div class="hint" id="pairHint">
+              Scan this with the JARVIS app. The code works once and expires after five minutes.
+            </div>
+            <div class="pair-actions">
+              <button class="primary-btn" id="pairStart">Show pairing code</button>
+              <button class="ghost-btn" id="pairCancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">Paired devices</div>
+        <div class="device-list" id="deviceList"></div>
+        <button class="ghost-btn danger" id="revokeAll">Revoke every device</button>
+      </section>
+
+      <!-- Capabilities -->
+      <section class="tab-panel" data-panel="capabilities">
+        <div class="hint">Everything JARVIS can do on this machine. Ask in plain English — the model picks the tool.</div>
+        <div class="tool-grid" id="toolGrid"></div>
+      </section>
+    </div>
+
+    <footer class="sheet-foot">
+      <span class="save-note" id="saveNote"></span>
+      <button class="primary-btn" id="applySettings">Apply</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ───────────────────────────── confirmation ──────────────────────────── -->
+<div class="overlay" id="confirmOverlay" hidden>
+  <div class="confirm-card">
+    <div class="confirm-icon">!</div>
+    <h3 id="confirmTitle">Confirm action</h3>
+    <p id="confirmBody">—</p>
+    <pre id="confirmArgs"></pre>
+    <div class="confirm-actions">
+      <button class="ghost-btn" id="confirmDeny">Cancel</button>
+      <button class="primary-btn danger" id="confirmApprove">Authorise</button>
+    </div>
+    <div class="confirm-timer"><i id="confirmProgress"></i></div>
+  </div>
+</div>
+
+<!-- ─────────────────── attachments and the model picker ─────────────────── -->
+<input type="file" id="attachInput" multiple hidden
+       accept=".pdf,.txt,.md,.csv,.log,.json,.png,.jpg,.jpeg,.webp,.bmp,.gif">
+
+<div class="attach-rail" id="attachRail" hidden></div>
+
+<div class="overlay" id="inspectorOverlay" hidden>
+  <div class="inspector">
+    <header>
+      <span class="insp-title" id="inspTitle">Inspector</span>
+      <span class="insp-tools">
+        <button class="insp-btn" id="inspPrev" title="Previous">‹</button>
+        <span class="insp-count" id="inspCount">1 / 1</span>
+        <button class="insp-btn" id="inspNext" title="Next">›</button>
+        <span class="insp-sep"></span>
+        <button class="insp-btn" id="inspOut" title="Zoom out">−</button>
+        <span class="insp-count" id="inspZoom">100%</span>
+        <button class="insp-btn" id="inspIn" title="Zoom in">+</button>
+        <button class="insp-btn" id="inspFit" title="Fit to window">FIT</button>
+        <span class="insp-sep"></span>
+        <button class="insp-btn" id="inspInk" title="Blueprint or paper">◐</button>
+        <button class="insp-btn" id="inspOpen" title="Open in Windows">OPEN</button>
+        <button class="insp-btn danger" id="inspClose" title="Close">✕</button>
+      </span>
+    </header>
+    <div class="insp-stage" id="inspStage">
+      <div class="insp-pan" id="inspPan"></div>
+    </div>
+    <footer><span id="inspHint">Scroll to zoom · drag to pan</span></footer>
+  </div>
+</div>
+
+<div class="overlay" id="modelOverlay" hidden>
+  <div class="model-card">
+    <h3>Reasoning core</h3>
+    <p class="model-hint">One runs at a time. Switching frees the last one's video memory.</p>
+    <div class="model-list" id="modelList"></div>
+    <div class="confirm-actions">
+      <button class="ghost-btn" id="modelClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────── drag and drop target ──────────────────────── -->
+<div class="drop-overlay" id="dropOverlay" hidden>
+  <div class="drop-card">
+    <div class="drop-glyph">⤓</div>
+    <h3>Drop to read</h3>
+    <p>PDF, text, Markdown, CSV or JSON. The document stays on this machine.</p>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>

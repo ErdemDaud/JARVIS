@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="arc-skin">
+
+<div class="backdrop">
+  <div class="grid-layer"></div>
+  <div class="scan-layer"></div>
+  <div class="bloom bloom-a"></div>
+  <div class="bloom bloom-b"></div>
+</div>
+
+<header class="titlebar">
+  <div class="drag-strip pywebview-drag-region"></div>
+  <div class="tb-left">
+    <div class="mark">
+      <span class="mark-primary">HIGGSOFT</span>
+      <span class="mark-secondary">INDUSTRIES</span>
+    </div>
+    <div class="divider"></div>
+    <div class="protocol">
+      <span class="dot" id="linkDot"></span>
+      <span>J.A.R.V.I.S. MARK VI</span>
+    </div>
+  </div>
+
+  <div class="tb-center pywebview-drag-region">
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="clock-sub" id="clockDate">—</div>
+  </div>
+
+  <div class="tb-right">
+    <button class="pill" id="skinBtn" title="Switch interface">
+      <span class="pill-key">VIEW</span>
+      <span class="pill-value">SPHERE</span>
+    </button>
+    <button class="pill" id="providerPill" title="Click to switch to the next local model">
+      <span class="pill-key">MODEL</span>
+      <span class="pill-value" id="providerValue">—</span>
+    </button>
+    <button class="pill" id="modePill" title="Switch listening mode">
+      <span class="pill-key">MIC</span>
+      <span class="pill-value" id="modeValue">—</span>
+    </button>
+    <button class="power" id="powerBtn" title="Switch the reasoning core off — releases video memory and stops replies">
+      <span class="power-led"></span>
+      <span class="power-key">CORE</span>
+      <span class="power-state" id="powerState">ON</span>
+    </button>
+    <button class="icon-btn" id="openSettings" title="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <div class="window-controls" id="windowControls">
+      <button class="win-btn" data-window="minimize" title="Minimise"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="win-btn" data-window="maximize" title="Maximise"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+      <button class="win-btn danger" data-window="close" title="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ───────────────────────────── left rail ───────────────────────────── -->
+  <aside class="rail">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>System Telemetry</h2>
+        <span class="live" id="telemetryLive"></span>
+      </div>
+
+      <div class="gauges">
+        <div class="gauge" data-metric="cpu">
+          <svg viewBox="0 0 100 100">
+            <circle class="gauge-track" cx="50" cy="50" r="42"/>
+            <circle class="gauge-fill" cx="50" cy="50" r="42" id="cpuArc"/>
+          </svg>
+          <div class="gauge-body">
+            <span class="gauge-value" id="cpuValue">0<i>%</i></span>
+            <span class="gauge-label">CPU</span>
+          </div>
+        </div>
+        <div class="gauge" data-metric="gpu">
+          <svg viewBox="0 0 100 100">
+            <circle class="gauge-track" cx="50" cy="50" r="42"/>
+            <circle class="gauge-fill" cx="50" cy="50" r="42" id="gpuArc"/>
+          </svg>
+          <div class="gauge-body">
+            <span class="gauge-value" id="gpuValue">—</span>
+            <span class="gauge-label">GPU</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="meter">
+        <div class="meter-head"><span>Memory</span><b id="ramValue">0%</b></div>
+        <div class="track"><i id="ramBar" style="width:0%"></i></div>
+        <div class="meter-foot"><span id="ramUsed">— GB</span><span id="ramTotal">— GB</span></div>
+      </div>
+
+      <div class="meter">
+        <div class="meter-head"><span>Storage</span><b id="diskValue">0%</b></div>
+        <div class="track amber"><i id="diskBar" style="width:0%"></i></div>
+        <div class="meter-foot"><span id="diskFree">— GB free</span><span id="diskTotal">— GB</span></div>
+      </div>
+
+      <div class="cores" id="cores"></div>
+
+      <div class="stat-row">
+        <div class="stat"><span>Power</span><b id="powerValue">—</b></div>
+        <div class="stat"><span>Uptime</span><b id="uptimeValue">—</b></div>
+        <div class="stat"><span>Host</span><b id="hostValue">—</b></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Subsystems</h2></div>
+      <ul class="subsystems" id="subsystems"></ul>
+    </section>
+
+    <section class="panel timers-panel" id="timersPanel" hidden>
+      <div class="panel-head"><h2>Timers</h2></div>
+      <ul class="timers" id="timers"></ul>
+    </section>
+  </aside>
+
+  <!-- ───────────────────────────── centre stage ────────────────────────── -->
+  <section class="stage">
+    <div class="state-chip" id="stateChip">
+      <span class="state-ping"></span>
+      <span id="stateText">Standing by</span>
+    </div>
+
+    <div class="reactor-shell">
+      <canvas id="reactor"></canvas>
+      <button class="core-btn" id="coreButton" title="Click or press Ctrl+Alt+J to speak">
+        <svg class="mic" viewBox="0 0 24 24">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+          <path d="M19 11a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0z"/>
+        </svg>
+        <span class="core-label" id="coreLabel">SPEAK</span>
+      </button>
+    </div>
+
+    <canvas id="spectrum" class="spectrum"></canvas>
+
+    <div class="caption" id="caption">
+      <span class="caption-tag" id="captionTag">STANDBY</span>
+      <span class="caption-text" id="captionText">Say “Hey Jarvis”, or press the reactor to speak.</span>
+    </div>
+
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <!-- ───────────────────────────── right rail ──────────────────────────── -->
+  <aside class="rail">
+    <section class="panel panel-grow">
+      <div class="panel-head">
+        <h2>Console</h2>
+        <button class="ghost-btn" id="clearLog">CLEAR</button>
+      </div>
+      <div class="log" id="log"></div>
+      <form class="composer" id="composer">
+        <button type="button" class="attach-btn" id="attachBtn" title="Attach a PDF or an image">🖇</button>
+        <input id="prompt" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command…">
+        <button type="submit" class="send" title="Send">
+          <svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        </button>
+      </form>
+    </section>
+  </aside>
+</main>
+
+<!-- ───────────────────────────── settings ──────────────────────────────── -->
+<!-- Settings, confirmation and toasts live in assets/shell.html, shared by every skin. -->
+
+<script src="/assets/shell.js"></script>
+<script src="/assets/reactor.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
