@@ -35,18 +35,14 @@ DEFAULTS: dict[str, Any] = {
         "fallback_order": ["ollama", "groq", "anthropic"],
         # The ring the MODEL button and "switch model" walk through. Only one
         # runs at a time, so these take turns rather than coexisting.
-        # Which model plays which part, assigned from measured behaviour rather
-        # than from size: the coder is the only one that reliably produces a
-        # working schematic, and llama is by far the quickest to first word.
+        # Which model plays which part. qwen3:8b does the daily work: measured on
+        # real daily tasks it got 6 of 6 right at a 0.85 s median, where llama3.1
+        # took "I'm done for tonight" as a request to shut the machine down.
         "roles": {
-            "qwen2.5-coder:7b": "technical",
-            "llama3.1:latest": "conversational",
+            "qwen3:8b": "conversational",
         },
         "rotation": [
-            {"provider": "ollama", "model": "llama3.1:latest"},
             {"provider": "ollama", "model": "qwen3:8b"},
-            {"provider": "ollama", "model": "qwen2.5-coder:7b"},
-            {"provider": "ollama", "model": "qwen3:14b"},
             {"provider": "groq", "model": "llama-3.3-70b-versatile"},
         ],
         "temperature": 0.5,
@@ -58,7 +54,7 @@ DEFAULTS: dict[str, Any] = {
             # IPv4, so every single request waited about two seconds for the
             # IPv6 attempt to fail. Measured here: 2179 ms against 163 ms.
             "host": "http://127.0.0.1:11434",
-            "model": "llama3.1:latest",
+            "model": "qwen3:8b",
             # The tool schema alone is ~3k tokens, so Ollama's 4k default would
             # leave almost no room for the conversation.
             "context_length": 8192,

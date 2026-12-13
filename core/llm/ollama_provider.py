@@ -140,7 +140,7 @@ class OllamaProvider(Provider):
 
     @property
     def model(self) -> str:
-        return settings.get("llm.ollama.model", "llama3.1:latest")
+        return settings.get("llm.ollama.model", "qwen3:8b")
 
     @property
     def is_cloud(self) -> bool:
@@ -322,14 +322,29 @@ class OllamaProvider(Provider):
             return []
 
     async def vision_model(self) -> str | None:
-        """The configured vision model, or any installed one that can see."""
+        """The configured vision model if it can actually see, else one that can.
+
+        The setting is a free choice in the interface, and it once ended up
+        pointing at llama3.1 — a model with no vision at all. Every dropped image
+        then went to something that cannot look at it. Ollama reports what each
+        model can do, so a configured model without the vision capability is
+        passed over rather than trusted.
+        """
+        models = await self.installed()
+        seeing = [m["name"] for m in models if "vision" in (m.get("capabilities") or [])]
+
         configured = (settings.get("llm.ollama.vision_model") or "").strip()
-        if configured:
+        if configured and (configured in seeing or not models):
+            # `not models` means Ollama could not be asked; trust the setting
+            # rather than refusing outright.
             return configured
-        for model in await self.installed():
-            if "vision" in (model.get("capabilities") or []):
-                return model["name"]
-        return None
+        if configured and seeing:
+            print(f"[vision] {configured} cannot see images; using {seeing[0]} instead")
+        return seeing[0] if seeing else None
+
+    async def vision_capable(self) -> list[str]:
+        return [m["name"] for m in await self.installed()
+                if "vision" in (m.get("capabilities") or [])]
 
     async def describe_image(self, image_b64: str, prompt: str) -> str:
         model = await self.vision_model()

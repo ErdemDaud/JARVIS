@@ -356,7 +356,7 @@
       this.$('ollamaModel').value = this.settings.llm?.ollama?.model || '';
       fillOptions(
         this.$('ollamaVisionModel'),
-        [['', 'Automatic — any model that can see'], ...(ollama.models || []).map((m) => [m, m])],
+        [['', 'Automatic — any model that can see'], ...(ollama.vision || []).map((m) => [m, m])],
         this.settings.llm?.ollama?.vision_model || ''
       );
       fillOptions(this.$('groqModel'), (groq.models || []).map((m) => [m, m]), this.settings.llm?.groq?.model, true);

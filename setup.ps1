@@ -12,7 +12,12 @@
     is not a reasonable default for someone who just wants to try it.
 #>
 
-$ErrorActionPreference = 'Stop'
+# Continue, not Stop, on purpose. Under Windows PowerShell 5.1 a native
+# program that writes anything to stderr — a pip notice, a harmless torch
+# warning — becomes a terminating error when Stop is set and the stream is
+# redirected. That killed an earlier version of this script halfway through
+# installing PyTorch. Every step below checks its own result instead.
+$ErrorActionPreference = 'Continue'
 Set-Location -Path $PSScriptRoot
 
 $MinPython = [version]'3.10'
@@ -20,12 +25,9 @@ $OllamaHost = 'http://127.0.0.1:11434'
 
 # name, tag, gigabytes, what it is for
 $Models = @(
-    @{ Name = 'llama3.1';         Tag = 'latest'; GB = 4.9; Tier = 1; For = 'everyday replies, the quickest to answer' }
-    @{ Name = 'qwen2.5-coder';    Tag = '7b';     GB = 4.7; Tier = 2; For = 'code, netlists and schematics' }
-    @{ Name = 'qwen2.5vl';        Tag = '7b';     GB = 6.0; Tier = 2; For = 'reading schematics, plans and the screen' }
-    @{ Name = 'qwen3';            Tag = '8b';     GB = 5.2; Tier = 3; For = 'a newer generation at the same speed' }
-    @{ Name = 'qwen3';            Tag = '14b';    GB = 9.3; Tier = 3; For = 'the strongest local reasoning' }
-    @{ Name = 'nomic-embed-text'; Tag = 'latest'; GB = 0.3; Tier = 3; For = 'the conversation record, if you turn it on' }
+    @{ Name = 'qwen3';            Tag = '8b';     GB = 5.2; Tier = 1; For = 'daily work: replies, tools, timers, apps' }
+    @{ Name = 'qwen2.5vl';        Tag = '7b';     GB = 6.0; Tier = 2; For = 'reading the screen, pictures and scanned pages' }
+    @{ Name = 'nomic-embed-text'; Tag = 'latest'; GB = 0.3; Tier = 3; For = 'searching the conversation record, if you turn it on' }
 )
 
 function Say    ([string]$m) { Write-Host "  $m" }
@@ -91,11 +93,62 @@ if ($pythonVersion -lt $MinPython) {
 }
 Good "Python $pythonVersion"
 
+# ── its own environment ─────────────────────────────────────────────────────
+# Everything goes into .venv rather than the system Python. Installing into
+# the system one used to drag other people's packages along with it — numpy
+# went to 2.x and broke the pins of unrelated tools on the same machine.
+Step 'Environment'
+$Venv = Join-Path $PSScriptRoot '.venv'
+$Py   = Join-Path $Venv 'Scripts\python.exe'
+
+if (-not (Test-Path $Py)) {
+    Say "Creating a private Python environment in .venv"
+    python -m venv $Venv
+    if (-not (Test-Path $Py)) {
+        Bad "Could not create the environment."
+        Read-Host "  Press Enter to close"
+        exit 1
+    }
+}
+Good "Using $Venv"
+& $Py -m pip install --upgrade pip --quiet
+
+# ── torch, chosen for this machine's GPU ────────────────────────────────────
+# This has to happen before requirements.txt. silero-vad depends on torch, and
+# left to itself pip fetches the CPU build from PyPI. Whisper decides whether
+# to use the GPU by asking torch, so a CPU torch quietly drops recognition from
+# CUDA float16 to CPU int8 — no error, just slower, which is the worst kind.
+Step 'GPU'
+$torchState = & $Py -W ignore -c "import importlib.util as u; print('none' if u.find_spec('torch') is None else ('cuda' if __import__('torch').cuda.is_available() else 'cpu'))" 2>$null
+
+$hasNvidia = [bool](Get-Command nvidia-smi -ErrorAction SilentlyContinue)
+if ($hasNvidia) {
+    $gpu = (nvidia-smi --query-gpu=name --format=csv,noheader 2>$null | Select-Object -First 1)
+    Good "NVIDIA GPU: $gpu"
+} else {
+    Say "No NVIDIA GPU found. Speech recognition will run on the CPU."
+}
+
+if ($hasNvidia -and $torchState -ne 'cuda') {
+    # cu128 specifically: RTX 50-series cards are compute capability 12.0 and
+    # nothing older than CUDA 12.8 can drive them at all.
+    Say "Installing PyTorch with CUDA support — about 2.8 GB, once."
+    & $Py -m pip install torch --index-url https://download.pytorch.org/whl/cu128 --quiet
+    if ($LASTEXITCODE -ne 0) {
+        Warn "The CUDA build did not install; recognition will fall back to the CPU."
+    }
+} elseif (-not $hasNvidia -and $torchState -eq 'none') {
+    & $Py -m pip install torch --index-url https://download.pytorch.org/whl/cpu --quiet
+}
+
+$torchState = & $Py -W ignore -c "import torch; print('cuda' if torch.cuda.is_available() else 'cpu')" 2>$null
+if ($torchState -eq 'cuda') { Good "PyTorch can use the GPU" }
+elseif ($hasNvidia)         { Warn "PyTorch cannot see the GPU — recognition will be slower" }
+
 # ── Python packages ─────────────────────────────────────────────────────────
 Step 'Dependencies'
-Say "Installing Python packages. This takes a few minutes the first time."
-python -m pip install --upgrade pip --quiet
-python -m pip install -r requirements.txt --quiet
+Say "Installing Python packages into .venv. A few minutes the first time."
+& $Py -m pip install -r requirements.txt --quiet
 if ($LASTEXITCODE -ne 0) {
     Bad "Some packages failed to install. The lines above say which."
     Read-Host "  Press Enter to close"
@@ -176,7 +229,7 @@ if ((Have 'ollama') -and (Ollama-Responding)) {
 
         $sets = @(
             @{ Key = '1'; Tier = 1; Label = 'Just enough to use it' }
-            @{ Key = '2'; Tier = 2; Label = 'Recommended — adds circuits and vision' }
+            @{ Key = '2'; Tier = 2; Label = 'Recommended — adds vision' }
             @{ Key = '3'; Tier = 3; Label = 'Everything' }
         )
         foreach ($s in $sets) {
@@ -197,7 +250,7 @@ if ((Have 'ollama') -and (Ollama-Responding)) {
         if ($set) { $chosen = $set.Models }
 
         if ($chosen.Count -eq 0) {
-            Warn "No models pulled. You can run this again later, or 'ollama pull llama3.1' yourself."
+            Warn "No models pulled. You can run this again later, or 'ollama pull qwen3:8b' yourself."
         } else {
             $needed = [math]::Round(($chosen | Measure-Object -Property GB -Sum).Sum, 1)
             if ($free -lt ($needed + 5)) {
@@ -220,7 +273,7 @@ if ((Have 'ollama') -and (Ollama-Responding)) {
 
 # ── report ──────────────────────────────────────────────────────────────────
 Step 'Checking everything'
-python jarvis.py --diagnose
+& $Py jarvis.py --diagnose
 
 Write-Host ""
 Good "Setup complete. Start it with JARVIS.bat"

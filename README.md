@@ -36,17 +36,30 @@ Double-click **`setup.bat`**. That is the whole instruction.
 It checks what is missing and offers to put it there: Python if absent, the Python
 packages, **Ollama itself** (through winget, no website visit), and then the models.
 Nothing is installed or downloaded before telling you what it is and how large it
-is, and the model sets exist because pulling all of them is 30 GB:
+is, and the model sets exist so you choose how much to download:
 
 ```
-1) Just enough to use it                        4.9 GB
-2) Recommended — adds circuits and vision      15.6 GB
-3) Everything                                  30.4 GB
+1) Just enough to use it                        5.2 GB
+2) Recommended — adds vision                   11.2 GB
+3) Everything                                  11.5 GB
 4) Nothing for now
 ```
 
 Run it again any time: it skips what is already there, and a half-finished model
 download resumes rather than restarting.
+
+**Everything installs into `.venv`, not the system Python.** An earlier version
+installed straight into the system interpreter and dragged numpy up to 2.x, which
+broke the version pins of unrelated tools sharing that Python. Now JARVIS keeps to
+itself; `JARVIS.bat` runs from `.venv` and refuses to start without it.
+
+On a machine with an NVIDIA GPU, setup installs the **CUDA build of PyTorch first**
+(about 2.8 GB, once). The order matters more than it looks: silero-vad depends on
+torch, and left alone pip fetches the CPU build from PyPI. Whisper decides whether
+to use the GPU by asking torch, so a CPU torch quietly drops recognition from CUDA
+float16 to CPU int8 — no error, just slower. It is pinned to CUDA 12.8 because
+RTX 50-series cards are compute capability 12.0, which older CUDA builds cannot
+drive at all.
 
 From a terminal it is the same file:
 
@@ -69,11 +82,8 @@ directory without it.
 To pull models by hand instead:
 
 ```bash
-ollama pull llama3.1          # everyday replies, quickest to first word
-ollama pull qwen2.5-coder:7b  # the technical model — code, netlists, schematics
-ollama pull qwen2.5vl:7b      # vision: schematics, scanned plans, screenshots
-ollama pull qwen3:8b          # same speed class, newer generation
-ollama pull qwen3:14b         # strongest local reasoning, slower
+ollama pull qwen3:8b          # daily work: replies, tools, timers, apps
+ollama pull qwen2.5vl:7b      # vision: the screen, pictures, scanned pages
 ollama pull nomic-embed-text  # embeddings, only if you turn the record on
 ```
 
@@ -109,28 +119,30 @@ python jarvis.py --debug      # open the WebView developer tools
 
 ## Choosing a brain
 
-JARVIS runs **one model at a time** and rotates between five. The **MODEL** pill in
-the title bar opens the picker; shift-clicking it steps straight to the next one, and
-so does *"switch to the coder"*, *"use Groq"* or just *"switch models"* out loud.
+JARVIS runs **one model at a time**. The **MODEL** pill in the title bar opens the
+picker; shift-clicking it steps straight to the next one, and so does *"use Groq"*
+or just *"switch models"* out loud.
 Whichever model is leaving hands its video memory back before the next one loads, so
 two never fight over an 8 GB card.
 
 | Model | Where | Size | Best for |
 |---|---|---|---|
-| **LLaMA 3.1 8B** | local | 4.9 GB | Balanced everyday answers, quickest to first word |
-| **Qwen3 8B** | local | 5.2 GB | Same speed class, newer generation. A good default |
-| **Qwen2.5 Coder 7B** | local | 4.7 GB | Code, SPICE netlists, schematic sources — circuit work |
-| **Qwen3 14B** | local | 9.3 GB | The strongest local reasoning; spills past 8 GB, so it is slower |
+| **Qwen3 8B** | local | 5.2 GB | Daily work: replies, tools, timers, apps. The default |
 | **Groq LLaMA 3.3 70B** | cloud | — | Far larger than anything local, and leaves the card free |
+
+Qwen3 8B won the daily role on measurement rather than reputation. On six real daily
+tasks with the full tool list it scored 6/6 at a 0.85 s median; LLaMA 3.1 scored 5/6
+at 0.74 s — and its miss was taking *"I'm done for tonight, this thing is killing
+me"* as a request to call `power_action` and shut the machine down. LLaMA 3.1, Qwen3
+14B and Qwen2.5 Coder were removed from the rotation after that.
 
 Claude stays available as a provider if a key is configured, but it is not in the
 rotation. The ring itself is `llm.rotation` in `config.json`.
 
-> **Qwen2.5 Coder does not emit native tool calls through Ollama** — it prints the
-> call as JSON in the reply instead. Rather than drop an otherwise strong model, the
-> Ollama adapter holds back any reply that starts with `{` or a code fence and parses
-> it as a tool call if that is what it turns out to be. An ordinary reply flushes on
-> its first character, so nothing is delayed.
+> Some models print a tool call as JSON in the reply instead of emitting a real one
+> (Qwen2.5 Coder did). The Ollama adapter holds back any reply that starts with `{`
+> or a code fence and parses it as a tool call if that is what it turns out to be.
+> An ordinary reply flushes on its first character, so nothing is delayed.
 
 An entry that is not ready is skipped rather than selected and then failed on: a model
 you have not pulled, or Groq with no key, is shown greyed out with the reason. Paste
@@ -142,7 +154,7 @@ rather than going quiet.
 
 ### Seeing
 
-`qwen2.5vl:7b` (6.0 GB) is the vision model. None of the five text models can see, so
+`qwen2.5vl:7b` (6.0 GB) is the vision model. The text model cannot see, so
 anything visual is read by this one first and handed over as text — which means a
 dropped schematic works no matter which model happens to be active. A drawing read
 this way becomes an ordinary document, so `read_document` answers questions about it.
@@ -393,10 +405,11 @@ all arrive that way on a current Windows install.
 write, typing into the focused window, keyboard shortcuts, media transport keys.
 
 > Taking a screenshot and *reading* it are separate abilities. The capture always
-> works; describing it needs a multimodal model. `llama3.1` is text-only, so pull
-> a vision model — `ollama pull qwen2.5vl:3b` is the lightest that reads a screen
-> usefully — or use Groq or Claude, both of which can see. Pick it under
-> **Settings ▸ Intelligence ▸ Vision model**.
+> works; describing it needs a multimodal model, which is `qwen2.5vl:7b`. The
+> picker under **Settings ▸ Intelligence ▸ Vision model** lists only models Ollama
+> reports as able to see, and a configured model that cannot see is passed over in
+> favour of one that can — the setting once ended up on a text-only model and every
+> screenshot went to something blind.
 
 **Knowledge** — web search, news, page reading, weather and forecast via
 Open-Meteo.
@@ -484,7 +497,7 @@ JARVIS: shutting the window releases only Whisper's ~680 MB, and Ollama keeps th
 rest for another five minutes. To hand it all back at once:
 
 ```bash
-ollama stop llama3.1:latest
+ollama stop qwen3:8b
 ```
 
 ---
@@ -560,7 +573,7 @@ now stripped in every mode and transcripts with no actual request — including 
 phrases Whisper invents over silence — are discarded before they reach the model.
 
 **Ollama unavailable** — start it and pull a model:
-`ollama pull llama3.1`. Tool calling needs a model that supports it.
+`ollama pull qwen3:8b`, or just run `setup.bat` again.
 
 **Ollama replies are gibberish** — punctuation soup, `end{`, `//`, the same phrase
 over and over. JARVIS detects this, stops the generation immediately and discards the

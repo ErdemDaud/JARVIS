@@ -32,10 +32,7 @@ LABELS = {
 # What each one is actually for. The model switcher shows this, and the
 # assistant reads it out when asked which model to use.
 NOTES = {
-    "llama3.1:latest": "Balanced everyday answers, and the quickest to first word.",
-    "qwen3:8b": "Same speed as LLaMA but a newer generation. Good default.",
-    "qwen2.5-coder:7b": "Code, SPICE netlists and schematic sources. Best for circuit work.",
-    "qwen3:14b": "Strongest local reasoning. Spills past 8 GB, so it is slower.",
+    "qwen3:8b": "Daily work: replies, tools and the screen. The default.",
     "llama-3.3-70b-versatile": "Far larger than anything local, and runs off the card entirely.",
 }
 

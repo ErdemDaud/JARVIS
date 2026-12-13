@@ -397,7 +397,11 @@ async def get_models(provider: str) -> dict:
         from .llm.anthropic_provider import KNOWN_MODELS
 
         return {"models": KNOWN_MODELS if provider == "anthropic" else []}
-    return {"models": await backend.list_models()}
+    payload = {"models": await backend.list_models()}
+    if hasattr(backend, "vision_capable"):
+        # The vision picker offers only models that can actually see.
+        payload["vision"] = await backend.vision_capable()
+    return payload
 
 
 @app.get("/api/providers")
